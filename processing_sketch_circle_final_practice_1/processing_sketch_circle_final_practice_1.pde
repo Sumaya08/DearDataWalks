@@ -12,9 +12,6 @@ int weeksPerPage = 6;
 // Stores the hover information text
 String hoverText = "";
 
-//array to store circle position
-float[] weekX;
-float[] weekY;
 
 
 void setup() {
@@ -25,9 +22,10 @@ void setup() {
 Table table = loadTable("walks.csv", "header");
 
 //loop
+//read rows in the csv file and make it into a walk object
 for (TableRow row : table.rows()) {
 
-//creates walk object 
+//creates walk object in array list
   walks.add(
     new Walk(
       row.getInt("Duration"),
@@ -39,29 +37,10 @@ for (TableRow row : table.rows()) {
   );
 }
 
+//display walks each page (animation removed)
 visibleWalks = walks.size();
-
-int walksPerWeek = 7;
-
-int totalWeeks =
-  ceil(walks.size() / float(walksPerWeek));
-  
-//array to store week positions
-  weekX = new float[totalWeeks];
-  weekY = new float[totalWeeks];
-
-for (int i = 0; i < totalWeeks; i++) {
-
-  weekX[i] =
-    200 + (i % 4) * 220 +
-    random(-40, 40);
-
-  weekY[i] =
-    170 + (i / 4) * 220 +
-    random(-40, 40);
 }
 
-}
 void draw() {
 
   background(#F0DCEE);
@@ -89,6 +68,7 @@ for (int week = startWeek;
 
   int pageWeek = week - startWeek;
 
+//placing weeks in 3-collumn grid
 float centreX =
   170 + (pageWeek % 3) * 240;
 
@@ -133,24 +113,12 @@ float centreY =
          i++) {
 
       Walk walk = walks.get(i);
-
+      
+// evenly spread walks around circle
       float angle =
-        map(
-          i - startIndex,
-          0,
-          walksPerWeek,
-          0,
-          TWO_PI
-        );
+        map(i - startIndex, 0, walksPerWeek,0,TWO_PI);
 
-      drawWalk(
-        walk,
-        centreX,
-        centreY,
-        radius,
-        angle,
-        i + 1
-      );
+      drawWalk(walk, centreX, centreY, radius, angle, i + 1);
     }
   }
 
@@ -180,7 +148,7 @@ float centreY =
     );
   }
 
-// PAGE NUMBER
+
 //calculate total pages needed
 int totalPages =
   ceil(
@@ -197,7 +165,7 @@ text(
   680
 );
 
-// ===== KEY BOX =====
+//Key box
 
 fill(#F0D5E5);
 stroke(#FFFFFF);
@@ -294,7 +262,7 @@ void drawWalk(
 
 ) {
 
-  // PACE = COLOUR
+ //pace represented using colours
 
   if (walk.pace.equals("slow")) {
 
@@ -351,8 +319,7 @@ void drawWalk(
 
   for (float d = 0; d <= pathLength; d += 4) {
 
-    // TURNS = WIGGLE FREQUENCY
-
+// TURNS = WIGGLE FREQUENCY
 float turnsVisual =
   map(
     walk.turns, 0, 20, 0, 4
